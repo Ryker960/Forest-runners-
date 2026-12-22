@@ -39,7 +39,7 @@ function buildWrist(){
  makeButton(root,'ECONOMY','0 -0.085 0.025','economy');
  makeButton(root,'STAFF RANKS','0 -0.175 0.025','staff');
  makeButton(root,'AUDIT / LOGS','0 -0.265 0.025','logs');
- const watch=document.createElement('a-box');watch.setAttribute('position','0 -0.39 0');watch.setAttribute('width','0.12');watch.setAttribute('height','0.045');watch.setAttribute('depth','0.025');watch.setAttribute('color','#28a88d');watch.setAttribute('class','admin3d-button');watch.dataset.action='toggle';makeText(watch,'ADMIN','0 0 0.02',0.2,'#001b16','0.5 0.5 0.5');watch.addEventListener('click',()=>setOpen(!open));root.appendChild(watch);
+ const watch=document.createElement('a-box');watch.id='chimpsAdminWatchToggle';watch.setAttribute('position','0.02 0.03 -0.035');watch.setAttribute('width','0.13');watch.setAttribute('height','0.055');watch.setAttribute('depth','0.035');watch.setAttribute('color','#28a88d');watch.setAttribute('class','admin3d-button');watch.dataset.action='toggle';makeText(watch,'ADMIN','0 0 0.025',0.22,'#001b16','0.5 0.5 0.5');watch.addEventListener('click',()=>setOpen(!open));left.appendChild(watch);
 }
 function buildLaser(){
  if(!right||document.getElementById('chimpsAdminLaser'))return;
