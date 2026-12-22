@@ -1,0 +1,16 @@
+/* CHIMPS RUNNERS moderator room extension — UI only; no movement code. */
+(function(){
+'use strict';
+const room=document.getElementById('modRoom'),ID=window.ChimpsID;
+if(!room||!ID)return;
+const wall=document.createElement('a-box');wall.setAttribute('position','0 2.5 5.8');wall.setAttribute('width','12');wall.setAttribute('height','5');wall.setAttribute('depth','.25');wall.setAttribute('color','#172d3d');room.appendChild(wall);
+const title=document.createElement('a-text');title.setAttribute('value','STAFF CONTROL ROOM');title.setAttribute('align','center');title.setAttribute('position','0 4.1 5.62');title.setAttribute('width','9');title.setAttribute('color','#8de7ff');room.appendChild(title);
+const board=document.createElement('a-box');board.setAttribute('position','0 2.1 5.55');board.setAttribute('width','7');board.setAttribute('height','1.7');board.setAttribute('depth','.12');board.setAttribute('color','#10202d');room.appendChild(board);
+const sign=document.createElement('a-text');sign.setAttribute('value','BADGE SCANNER  •  STAFF ACCESS ONLY\nOWNER  /  CO-OWNER  /  MODERATOR');sign.setAttribute('align','center');sign.setAttribute('position','0 2.2 5.45');sign.setAttribute('width','6');sign.setAttribute('color','#b7f5ff');room.appendChild(sign);
+const style=document.createElement('style');style.textContent='#modRoomPanel{position:fixed;z-index:29;inset:15% 6%;margin:auto;max-width:420px;max-height:70vh;overflow:auto;background:#0b1722f5;color:#effaff;border:1px solid #58a7c5;border-radius:16px;padding:18px;font:14px system-ui}#modRoomPanel button{margin:5px;background:#153b52;border-color:#69b9d8}';document.head.appendChild(style);
+const panel=document.createElement('div');panel.id='modRoomPanel';panel.style.display='none';document.body.appendChild(panel);
+function open(){const me=ID.me();if(!ID.has('vents')){panel.style.display='block';panel.innerHTML='<h2>ACCESS DENIED</h2><p>The staff scanner did not recognize an Owner, Co-Owner, or Moderator badge.</p><button id="modClose">CLOSE</button>';document.getElementById('modClose').onclick=()=>panel.style.display='none';return;}
+panel.style.display='block';panel.innerHTML='<h2>🛡 MODERATOR ROOM</h2><p>Signed in as <b>'+String(me.name||'Player').replace(/[&<>]/g,'')+'</b></p><p>Staff permissions verified by your current CHIMPS RUNNERS identity.</p><div style="padding:10px;border:1px solid #456;border-radius:10px"><b>MODERATION CONSOLE</b><p>Kick and ban are shown as locked until a real multiplayer room/server is connected. This page cannot safely punish other players in a single-player session.</p><button disabled>KICK PLAYER — SERVER REQUIRED</button><button disabled>BAN PLAYER — SERVER REQUIRED</button></div><p>Trial Moderators do not have room or tool access.</p><button id="modClose">CLOSE</button>';document.getElementById('modClose').onclick=()=>panel.style.display='none';}
+const btn=document.createElement('button');btn.textContent='MOD ROOM';btn.id='modRoomBtn';document.getElementById('actions')?.appendChild(btn);btn.onclick=()=>{if(ID.has('vents')){const vent=document.getElementById('ventBtn');if(vent)vent.click();}open();};
+window.ChimpsModeratorRoom={open};
+})();
