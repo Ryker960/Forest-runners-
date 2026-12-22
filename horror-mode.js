@@ -36,7 +36,7 @@ function start(i){
  box(monster,'a-sphere',{position:'0.3 0.2 0.68',radius:0.12,color:'#ff1717',emissive:'#ff0000'});
  player.setAttribute('position','0 0 -21');
  status.style.display='block';updateStatus();
- monsterTimer=setInterval(()=>{if(!monster||!player||!active)return;let p=player.object3D.position,m=monster.object3D.position;let dx=p.x-m.x,dz=(p.z-28)-m.z,dist=Math.hypot(dx,dz);if(dist>1.7){m.x+=dx/dist*0.035;m.z+=dz/dist*0.035;}else{status.textContent='THE CREATURE FOUND YOU! Keep moving and finish the objective.';}},100);
+ monsterTimer=setInterval(()=>{if(!monster||!player||!active)return;let p=player.object3D.position,m=monster.object3D.position;let dx=p.x-m.x,dz=(p.z-root.object3D.position.z)-m.z,dist=Math.hypot(dx,dz);if(dist>1.7){m.x+=dx/dist*0.035;m.z+=dz/dist*0.035;}else{status.textContent='THE CREATURE FOUND YOU! Keep moving and finish the objective.';}},100);
 }
 function updateStatus(){status.textContent=active.name+' — '+active.item+'S: '+count+'/'+active.goal;}
 function collect(item){if(item.getAttribute('data-taken'))return;item.setAttribute('data-taken','true');item.setAttribute('visible','false');count++;updateStatus();if(count>=active.goal){status.textContent=active.name+' — OBJECTIVE COMPLETE! Reach the red exit gate.';const gate=document.getElementById('horrorExitGate');if(gate){gate.setAttribute('color','#27a85b');gate.setAttribute('class','clickable');gate.addEventListener('click',finish);}}}
