@@ -16,7 +16,7 @@ function panicReset(){
  if(window.ChimpsVRAdminState){window.ChimpsVRAdminState.flight=false;window.ChimpsVRAdminState.noclip=false;window.ChimpsVRAdminState.gravity=9.8;}
  notify('Panic reset: normal scale and spawn restored.');
 }
-function setOpen(value){open=!!value;if(menu)menu.setAttribute('visible',open);if(desktop)desktop.style.display=open?'block':'none';}
+function setOpen(value){if(value&&(!boot||boot.tier<1)){notify('Server denied admin access.');return}open=!!value;if(menu)menu.setAttribute('visible',open);if(desktop)desktop.style.display=open?'block':'none';}
 function makeText(parent,value,pos,width,color,size){
  const e=document.createElement('a-text');e.setAttribute('value',value);e.setAttribute('position',pos);e.setAttribute('width',width);e.setAttribute('align','center');e.setAttribute('color',color);e.setAttribute('wrap-count','28');if(size)e.setAttribute('scale',size);parent.appendChild(e);return e;
 }
@@ -29,7 +29,7 @@ function makeButton(parent,label,pos,action){
  parent.appendChild(b);return b;
 }
 function buildWrist(){
- if(!left)return;
+ if(!left||document.getElementById('chimpsAdminWrist'))return;
  const root=document.createElement('a-entity');root.id='chimpsAdminWrist';root.setAttribute('position','0.10 0.04 -0.12');root.setAttribute('rotation','-25 0 0');root.setAttribute('visible','false');left.appendChild(root);menu=root;
  const plate=document.createElement('a-plane');plate.setAttribute('width','0.43');plate.setAttribute('height','0.62');plate.setAttribute('color','#071c22');plate.setAttribute('material','shader:flat; opacity:0.97');root.appendChild(plate);
  makeText(root,'CHIMPS ADMIN','0 0.27 0.012',0.48,'#9effdc','0.7 0.7 0.7');
@@ -42,7 +42,7 @@ function buildWrist(){
  const watch=document.createElement('a-box');watch.setAttribute('position','0 -0.39 0');watch.setAttribute('width','0.12');watch.setAttribute('height','0.045');watch.setAttribute('depth','0.025');watch.setAttribute('color','#28a88d');watch.setAttribute('class','admin3d-button');watch.dataset.action='toggle';makeText(watch,'ADMIN','0 0 0.02',0.2,'#001b16','0.5 0.5 0.5');watch.addEventListener('click',()=>setOpen(!open));root.appendChild(watch);
 }
 function buildLaser(){
- if(!right)return;
+ if(!right||document.getElementById('chimpsAdminLaser'))return;
  laser=document.createElement('a-entity');laser.id='chimpsAdminLaser';laser.setAttribute('raycaster','objects: .admin3d-button; far: 8; interval: 30');laser.setAttribute('line','color: #63ffe0; opacity: 0.85');right.appendChild(laser);
  right.addEventListener('raycaster-intersection',()=>{if(!open)return;const now=Date.now();if(now-lastPulse>180){haptic(false);lastPulse=now}});
  right.addEventListener('buttondown',e=>{
@@ -60,6 +60,7 @@ function buildDesktop(){
  const b=document.createElement('button');b.id='chimpsAdminOpen';b.textContent='ADMIN';b.style.cssText='position:fixed;z-index:10010;right:12px;bottom:75px;display:none';document.body.appendChild(b);b.onclick=()=>setOpen(!open);
  desktop=document.createElement('div');desktop.id='chimpsAdminDesktop';desktop.innerHTML='<h2>🐒 CHIMPS RUNNERS ADMIN</h2><div id="adminStatus">Connecting…</div><div id="adminWho"></div><hr><label>Target PlayFab ID</label><input id="adminTarget" autocomplete="off" placeholder="Paste target PlayFab ID"><label>Amount / Level / Rebirths</label><input id="adminAmount" type="number" min="0" max="1000000" value="100"><label>Temp-ban duration (hours)</label><input id="adminHours" type="number" min="1" max="87600" value="24"><label>Reason</label><input id="adminReason" maxlength="200" value="CHIMPS RUNNERS moderation"><div id="adminActions"></div><p id="adminResult"></p><button id="adminClose">CLOSE</button>';document.body.appendChild(desktop);
  const notice=document.createElement('div');notice.id='chimpsAdminNotice';document.body.appendChild(notice);
+ const identity=document.createElement('div');identity.id='chimpsPlayFabIdentity';identity.style.cssText='position:fixed;z-index:10005;left:10px;bottom:10px;max-width:78vw;background:#061b17e8;border:1px solid #3b806f;border-radius:8px;padding:7px 9px;color:#dffff5;font:11px monospace;display:none';document.body.appendChild(identity);
  document.getElementById('adminClose').onclick=()=>setOpen(false);
  b.style.display='block';
 }
@@ -100,6 +101,7 @@ async function init(){
   boot=await backend.login();
   window.ChimpsAdmin=boot;
   const deviceName=device(),id=backend.playFabId;
+  identity.style.display='block';identity.textContent='PlayFab ID: '+id+'  |  '+deviceName;
   setStatus('Connected • '+boot.role.toUpperCase()+' • Tier '+boot.tier);
   document.getElementById('adminWho').textContent='PlayFab ID: '+id+' | Device: '+deviceName+' | This prototype is single-player; online player lists and remote live effects require room hosting.';
   if(boot.tier>0){document.getElementById('chimpsAdminOpen').style.display='block';renderActions();notify('Secure admin access verified: '+boot.role)}
