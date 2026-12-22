@@ -106,6 +106,12 @@ async function init(){
   document.getElementById('adminWho').textContent='PlayFab ID: '+id+' | Device: '+deviceName+' | This prototype is single-player; online player lists and remote live effects require room hosting.';
   if(boot.tier>0){document.getElementById('chimpsAdminOpen').style.display='block';renderActions();notify('Secure admin access verified: '+boot.role)}
   else{document.getElementById('chimpsAdminOpen').style.display='none';setStatus('Connected as Player • No admin permissions');}
+  if(boot.role==='owner'){
+   const hq=document.getElementById('ownerHQPanel');
+   if(hq&&!document.getElementById('ownerHQSecureAdminBtn')){
+    const ownerBtn=document.createElement('button');ownerBtn.id='ownerHQSecureAdminBtn';ownerBtn.textContent='OPEN SECURE OWNER MENU';ownerBtn.onclick=()=>setOpen(true);hq.insertBefore(ownerBtn,hq.querySelector('#ownerHQClose')||null);
+   }
+  }
  }catch(e){setStatus('Backend not configured: '+(e.message||String(e)));notify('Admin backend setup required.')}
 }
 scene.addEventListener('loaded',()=>{buildWrist();buildLaser()},{once:true});
