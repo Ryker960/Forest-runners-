@@ -1,5 +1,6 @@
 /* CHIMPS RUNNERS - public shared configuration. Never put a private key here. */
 window.CHIMPS_CONFIG = {
+  playFabTitleId: 'SET_PLAYFAB_TITLE_ID',
   backend: 'static',
   registryUrl: 'registry.json',
   ownerPublicKey: {"kty":"EC","crv":"P-256","x":"-sopFV9NX3KkXEc8t60acWIarBc7EFGb8YOr-ARJT9Y","y":"bGPLLuopyJFYCfVGMZYI_CW3fM7MzrNxjmD5exYzgWM"},
