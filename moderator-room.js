@@ -23,32 +23,22 @@ style.textContent='#ownerGatePanel{position:fixed;z-index:9999;inset:0;display:n
 document.head.appendChild(style);
 const gate=document.createElement('div');gate.id='ownerGatePanel';gate.innerHTML='<div id="ownerGateCard"><h2>👑 OWNER ACCESS</h2><p id="ownerGateIntro"></p><input id="ownerGateCode" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter passcode" maxlength="32"><p id="ownerGateMsg"></p><button id="ownerGateSubmit">CONTINUE</button><button id="ownerGateCancel">CANCEL</button></div>';document.body.appendChild(gate);
 const hq=document.createElement('div');hq.id='ownerHQPanel';hq.innerHTML='<h2>👑 OWNER HEADQUARTERS</h2><p>Owner identity and passcode verified on this device.</p><p>Private owner area. Owner-only controls can be added here.</p><button id="ownerHQClose">LOCK HQ</button>';document.body.appendChild(hq);
-const KEY='chimps.owner.hq.pass.v1';
-let setup=false;
+const OWNER_PASSCODE='9869';
 function isOwner(){try{return !!ID.me().isOwner&&!!ID.owner.unlocked()}catch(e){return false}}
 function showGate(){
  gate.style.display='flex';
- const owner=isOwner(),stored=localStorage.getItem(KEY);
- setup=owner&&!stored;
- document.getElementById('ownerGateIntro').textContent=!owner?'Owner identity not verified. Unlock Owner mode first.':setup?'Create a private passcode for this Owner HQ. Use at least 6 characters.':'Enter your Owner HQ passcode.';
+ const owner=isOwner();
+ document.getElementById('ownerGateIntro').textContent=!owner?'Owner identity not verified. Unlock Owner mode first.':'Enter the CHIMPS RUNNERS Owner passcode.';
  document.getElementById('ownerGateCode').value='';
  document.getElementById('ownerGateCode').disabled=!owner;
  document.getElementById('ownerGateSubmit').disabled=!owner;
- document.getElementById('ownerGateSubmit').textContent=setup?'SAVE PASSCODE':'UNLOCK';
+ document.getElementById('ownerGateSubmit').textContent='UNLOCK';
  document.getElementById('ownerGateMsg').textContent='';
 }
-async function digest(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function submit(){
+function submit(){
  const msg=document.getElementById('ownerGateMsg'),code=document.getElementById('ownerGateCode').value;
  if(!isOwner()){msg.textContent='Access denied: Owner identity required.';return}
- if(setup){
-  if(code.length<6){msg.textContent='Use at least 6 characters.';return}
-  const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join('');
-  localStorage.setItem(KEY,salt+':'+await digest(salt+code));
-  gate.style.display='none';hq.style.display='block';return;
- }
- const saved=localStorage.getItem(KEY)||'',parts=saved.split(':');
- if(parts.length!==2||await digest(parts[0]+code)!==parts[1]){msg.textContent='Incorrect passcode.';return}
+ if(code!==OWNER_PASSCODE){msg.textContent='Incorrect passcode.';return}
  gate.style.display='none';hq.style.display='block';
 }
 document.getElementById('ownerGateSubmit').onclick=submit;
