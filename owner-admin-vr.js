@@ -75,6 +75,7 @@ async function send(command,extra){
 function addAction(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;document.getElementById('adminActions').appendChild(b)}
 function renderActions(){
  const root=document.getElementById('adminActions');if(!root)return;root.innerHTML='';
+ if(boot&&boot.mode==='local'){addAction('PANIC RESET SELF',panicReset);return;}
  addAction('INSPECT PLAYER',()=>send('inspectPlayer',{}));
  if(can('moderation')){addAction('TEMP BAN',()=>send('tempBan',{durationHours:Number(val('adminHours')),reason:val('adminReason')}));addAction('PERMANENT BAN',()=>{if(confirm('Permanently ban this account?'))send('permBan',{reason:val('adminReason')})})}
  if(can('economy')){addAction('ADD CURRENCY',()=>send('addCurrency',{amount:Number(val('adminAmount'))}));addAction('SET CURRENCY',()=>send('setCurrency',{amount:Number(val('adminAmount'))}));addAction('SET LEVEL',()=>send('setLevel',{amount:Number(val('adminAmount'))}));addAction('SET REBIRTHS',()=>send('setRebirths',{amount:Number(val('adminAmount'))}))}
@@ -92,7 +93,7 @@ function runAction(action){
  if(action==='moderation')document.getElementById('adminReason').focus();
  if(action==='economy')document.getElementById('adminAmount').focus();
  if(action==='staff')document.getElementById('adminRank')?.focus();
- if(action==='logs')notify('Authoritative audit events are recorded in PlayFab PlayStream.');
+ if(action==='logs')notify('Audit logs require a trusted server backend.');
 }
 function setStatus(text){const e=document.getElementById('adminStatus');if(e)e.textContent=text}
 async function init(){
@@ -100,11 +101,11 @@ async function init(){
  try{
   boot=await backend.login();
   window.ChimpsAdmin=boot;
-  const deviceName=device(),id=backend.playFabId;
-  identity.style.display='block';identity.textContent='PlayFab ID: '+id+'  |  '+deviceName;
-  setStatus('Connected • '+boot.role.toUpperCase()+' • Tier '+boot.tier);
-  document.getElementById('adminWho').textContent='PlayFab ID: '+id+' | Device: '+deviceName+' | This prototype is single-player; online player lists and remote live effects require room hosting.';
-  if(boot.tier>0){document.getElementById('chimpsAdminOpen').style.display='block';renderActions();notify('Secure admin access verified: '+boot.role)}
+  const deviceName=device(),id=backend.playerId||backend.playFabId;
+  identity.style.display='block';identity.textContent='LOCAL OWNER ACCESS | '+deviceName+' | '+deviceName;
+  setStatus('Local Owner access • Tier '+boot.tier+' (not server-secure)');
+  document.getElementById('adminWho').textContent='Local Owner access | Device: '+deviceName+' | Server moderation, economy, rank, and data commands are disabled because no trusted backend is connected.';
+  if(boot.tier>0){document.getElementById('chimpsAdminOpen').style.display='block';renderActions();notify('Local Owner passcode accepted.')}
   else{document.getElementById('chimpsAdminOpen').style.display='none';setStatus('Connected as Player • No admin permissions');}
   if(boot.role==='owner'){
    const hq=document.getElementById('ownerHQPanel');
